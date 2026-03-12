@@ -2,964 +2,805 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台虹科技 策略展望儀表板</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>台虹科技 策略展望</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root {
-    --navy: #1a2a4a;
-    --navy2: #243555;
-    --copper: #b07040;
-    --copper2: #c8894e;
-    --blue: #2d5fa0;
-    --blue2: #3a7bc8;
-    --gold: #d4a843;
-    --bg: #f0f3f8;
-    --card: #ffffff;
-    --text: #1a2a4a;
-    --muted: #6b7c99;
-    --danger: #c0392b;
-    --success: #27ae60;
-    --warn: #e67e22;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; background: var(--bg); color: var(--text); }
+:root {
+  --navy:#1a2a4a; --navy2:#243555; --copper:#b07040; --copper2:#c8894e;
+  --blue:#2d5fa0; --blue2:#3a7bc8; --gold:#d4a843;
+  --bg:#f0f3f8; --card:#ffffff; --text:#1a2a4a; --muted:#6b7c99;
+  --danger:#c0392b; --success:#27ae60; --warn:#e67e22;
+  --nav-h:56px; --bottom-h:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow-x:hidden;}
+body{font-family:'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);padding-bottom:var(--bottom-h);}
 
-  /* NAV */
-  nav { background: var(--navy); color: #fff; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
-  .nav-brand { display: flex; align-items: center; gap: 10px; }
-  .nav-brand .logo { width: 32px; height: 32px; background: linear-gradient(135deg, var(--copper), var(--gold)); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
-  .nav-brand h1 { font-size: 15px; font-weight: 700; }
-  .nav-brand span { font-size: 11px; color: #aac; margin-left: 6px; }
-  .nav-tabs { display: flex; gap: 4px; }
-  .nav-tab { padding: 6px 14px; border-radius: 6px; border: none; background: transparent; color: #ccd; cursor: pointer; font-size: 13px; font-family: inherit; transition: all .2s; }
-  .nav-tab:hover { background: rgba(255,255,255,0.1); color: #fff; }
-  .nav-tab.active { background: var(--copper); color: #fff; font-weight: 600; }
-  .date-badge { font-size: 11px; color: #99b; background: rgba(255,255,255,0.08); padding: 4px 10px; border-radius: 12px; }
+/* ── TOP NAV ── */
+.top-nav{
+  background:var(--navy);color:#fff;
+  padding:0 16px;height:var(--nav-h);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 12px rgba(0,0,0,.35);
+}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--copper),var(--gold));border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0;}
+.nav-title{font-size:15px;font-weight:700;line-height:1.2;}
+.nav-sub{font-size:10px;color:#99b;margin-top:1px;}
+.date-badge{font-size:10px;color:#99b;background:rgba(255,255,255,.08);padding:4px 9px;border-radius:12px;white-space:nowrap;flex-shrink:0;}
 
-  /* PAGES */
-  .page { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
-  .page.active { display: block; }
+/* ── DESKTOP TABS (hidden on mobile) ── */
+.desk-tabs{display:flex;gap:4px;}
+.desk-tab{padding:6px 13px;border-radius:6px;border:none;background:transparent;color:#ccd;cursor:pointer;font-size:13px;font-family:inherit;transition:all .2s;}
+.desk-tab:hover{background:rgba(255,255,255,.1);color:#fff;}
+.desk-tab.active{background:var(--copper);color:#fff;font-weight:600;}
 
-  /* SECTION TITLE */
-  .section-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 16px; padding-left: 10px; border-left: 4px solid var(--copper); }
-  .section-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 20px; padding-left: 14px; }
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--navy);border-top:1px solid rgba(255,255,255,.1);
+  height:var(--bottom-h);
+}
+.bottom-nav-inner{display:flex;height:100%;}
+.bn-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:none;background:transparent;color:#99b;cursor:pointer;
+  font-family:inherit;font-size:10px;gap:3px;padding:6px 2px;
+  transition:color .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.bn-tab .bn-icon{font-size:18px;line-height:1;}
+.bn-tab.active{color:var(--copper);}
+.bn-tab.active .bn-icon{transform:scale(1.1);}
 
-  /* GRID */
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+/* ── PAGES ── */
+.page{display:none;padding:16px;max-width:900px;margin:0 auto;}
+.page.active{display:block;}
 
-  /* KPI CARD */
-  .kpi { background: var(--card); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border-top: 4px solid var(--blue); position: relative; overflow: hidden; }
-  .kpi.copper { border-top-color: var(--copper); }
-  .kpi.gold { border-top-color: var(--gold); }
-  .kpi.green { border-top-color: var(--success); }
-  .kpi.red { border-top-color: var(--danger); }
-  .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
-  .kpi-value { font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1; }
-  .kpi-value small { font-size: 14px; font-weight: 500; color: var(--muted); }
-  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .kpi-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-top: 4px; }
-  .badge-up { background: #e8f7ef; color: var(--success); }
-  .badge-down { background: #fdecea; color: var(--danger); }
-  .badge-warn { background: #fef3e2; color: var(--warn); }
-  .badge-blue { background: #e3edf8; color: var(--blue); }
+/* ── TYPOGRAPHY ── */
+.section-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px;padding-left:10px;border-left:4px solid var(--copper);}
+.section-sub{font-size:12px;color:var(--muted);margin-bottom:16px;padding-left:14px;}
 
-  /* CARD */
-  .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 16px; }
-  .card h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-  .card h3 .icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
-  .icon-blue { background: #e3edf8; }
-  .icon-copper { background: #f5ede3; }
-  .icon-green { background: #e8f7ef; }
-  .icon-red { background: #fdecea; }
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
 
-  /* HORIZON CARDS */
-  .horizon-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .horizon-card { border-radius: 12px; padding: 20px; color: #fff; position: relative; overflow: hidden; }
-  .horizon-card.h1 { background: linear-gradient(135deg, var(--navy), var(--blue)); }
-  .horizon-card.h2 { background: linear-gradient(135deg, var(--copper), var(--gold)); }
-  .horizon-card .hc-period { font-size: 11px; opacity: .7; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-  .horizon-card .hc-title { font-size: 20px; font-weight: 800; margin: 4px 0 8px; }
-  .horizon-card .hc-tag { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
-  .horizon-card .hc-desc { font-size: 13px; opacity: .85; line-height: 1.6; }
+/* ── KPI ── */
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.07);border-top:4px solid var(--blue);}
+.kpi.c{border-top-color:var(--copper);}
+.kpi.r{border-top-color:var(--danger);}
+.kpi.g{border-top-color:var(--success);}
+.kpi-lbl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.kpi-val{font-size:24px;font-weight:800;color:var(--navy);line-height:1;}
+.kpi-val small{font-size:13px;font-weight:500;color:var(--muted);}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-top:5px;}
+.bu{background:#e8f7ef;color:var(--success);}
+.bd{background:#fdecea;color:var(--danger);}
+.bw{background:#fef3e2;color:var(--warn);}
+.bb{background:#e3edf8;color:var(--blue);}
 
-  /* ROADMAP */
-  .roadmap { position: relative; padding: 10px 0; margin-bottom: 20px; }
-  .rm-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--blue), var(--copper)); border-radius: 2px; transform: translateX(-50%); }
-  .rm-item { display: flex; margin-bottom: 28px; position: relative; align-items: flex-start; }
-  .rm-item.left { flex-direction: row-reverse; }
-  .rm-item.left .rm-content { text-align: right; margin-right: 28px; margin-left: 0; }
-  .rm-dot { position: absolute; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue); background: var(--blue); z-index: 2; top: 6px; }
-  .rm-dot.copper { box-shadow: 0 0 0 2px var(--copper); background: var(--copper); }
-  .rm-dot.gold { box-shadow: 0 0 0 2px var(--gold); background: var(--gold); }
-  .rm-content { background: var(--card); border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-left: 28px; flex: 0 0 42%; max-width: 42%; }
-  .rm-year { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .5px; }
-  .rm-title { font-size: 14px; font-weight: 700; color: var(--navy); margin: 4px 0 6px; }
-  .rm-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
-  .rm-tag { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; margin-top: 6px; }
+/* ── CARD ── */
+.card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.ci{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.ci-b{background:#e3edf8;}.ci-c{background:#f5ede3;}.ci-g{background:#e8f7ef;}.ci-r{background:#fdecea;}
 
-  /* COMPARISON TABLE */
-  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .compare-table th { background: var(--navy); color: #fff; padding: 10px 16px; text-align: center; font-weight: 600; }
-  .compare-table th:first-child { text-align: left; background: var(--navy2); }
-  .compare-table td { padding: 10px 16px; border-bottom: 1px solid #eaeff8; }
-  .compare-table td:not(:first-child) { text-align: center; }
-  .compare-table tr:hover td { background: #f5f8ff; }
-  .compare-table .label-col { font-weight: 600; color: var(--navy); background: #f8fafd; }
-  .ct-hybrid { color: var(--blue); font-weight: 600; }
-  .ct-ptfe { color: var(--copper); font-weight: 600; }
-  .check { color: var(--success); font-size: 16px; }
-  .warn-icon { color: var(--warn); font-size: 15px; }
+/* ── HORIZON CARDS ── */
+.hz{border-radius:12px;padding:18px;color:#fff;margin-bottom:12px;}
+.hz1{background:linear-gradient(135deg,var(--navy),var(--blue));}
+.hz2{background:linear-gradient(135deg,var(--copper),var(--gold));}
+.hz-period{font-size:10px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:1px;}
+.hz-title{font-size:18px;font-weight:800;margin:4px 0 6px;line-height:1.3;}
+.hz-tag{display:inline-block;background:rgba(255,255,255,.2);padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-bottom:8px;}
+.hz-desc{font-size:12px;opacity:.88;line-height:1.65;}
 
-  /* RISK LIST */
-  .risk-list { list-style: none; }
-  .risk-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eaeff8; }
-  .risk-item:last-child { border-bottom: none; }
-  .risk-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
-  .risk-dot.high { background: var(--danger); }
-  .risk-dot.med { background: var(--warn); }
-  .risk-dot.low { background: var(--success); }
-  .risk-title { font-size: 13px; font-weight: 700; color: var(--navy); }
-  .risk-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-  .risk-level { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
-  .level-high { background: #fdecea; color: var(--danger); }
-  .level-med { background: #fef3e2; color: var(--warn); }
-  .level-low { background: #e8f7ef; color: var(--success); }
+/* ── PROGRESS ── */
+.pr-row{margin-bottom:12px;}
+.pr-lbl{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.pr-lbl span:first-child{font-size:12px;font-weight:600;color:var(--navy);}
+.pr-lbl span:last-child{font-size:11px;color:var(--muted);}
+.pr-bar{height:9px;background:#e8edf5;border-radius:9px;overflow:hidden;}
+.pr-fill{height:100%;border-radius:9px;}
+.fb{background:linear-gradient(90deg,var(--blue),var(--blue2));}
+.fc{background:linear-gradient(90deg,var(--copper),var(--gold));}
+.fg{background:linear-gradient(90deg,#27ae60,#2ecc71);}
+.fw{background:linear-gradient(90deg,var(--warn),#f39c12);}
 
-  /* PROGRESS */
-  .progress-row { margin-bottom: 14px; }
-  .progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .progress-label span:first-child { font-size: 13px; font-weight: 600; color: var(--navy); }
-  .progress-label span:last-child { font-size: 12px; color: var(--muted); }
-  .progress-bar { height: 10px; background: #e8edf5; border-radius: 10px; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 10px; transition: width .8s ease; }
-  .fill-blue { background: linear-gradient(90deg, var(--blue), var(--blue2)); }
-  .fill-copper { background: linear-gradient(90deg, var(--copper), var(--gold)); }
-  .fill-green { background: linear-gradient(90deg, #27ae60, #2ecc71); }
-  .fill-warn { background: linear-gradient(90deg, var(--warn), #f39c12); }
+/* ── ROADMAP ── */
+.rm-wrap{position:relative;padding-left:28px;margin-bottom:14px;}
+.rm-line{position:absolute;left:10px;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--blue),var(--copper));border-radius:2px;}
+.rm-item{position:relative;margin-bottom:20px;}
+.rm-dot{position:absolute;left:-22px;top:14px;width:14px;height:14px;border-radius:50%;border:3px solid #fff;background:var(--blue);box-shadow:0 0 0 2px var(--blue);z-index:2;}
+.rm-dot.c{background:var(--copper);box-shadow:0 0 0 2px var(--copper);}
+.rm-dot.g{background:var(--gold);box-shadow:0 0 0 2px var(--gold);}
+.rm-content{background:var(--card);border-radius:10px;padding:13px 15px;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.rm-year{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;}
+.rm-title{font-size:13px;font-weight:700;color:var(--navy);margin:3px 0 5px;}
+.rm-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+.rm-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600;margin-top:5px;}
 
-  /* DF SCALE */
-  .df-scale { position: relative; padding: 30px 0 20px; }
-  .df-ruler { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #2d5fa0, #5ab5e0, #90d4a0, #d4c843, #d46843); margin: 10px 0; position: relative; }
-  .df-marker { position: absolute; top: -22px; transform: translateX(-50%); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; }
-  .df-marker-line { width: 2px; height: 26px; margin-top: 2px; }
-  .df-label-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
-  .df-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .df-chip { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 2px solid; }
+/* ── COMPARE TABLE ── */
+.ct{width:100%;border-collapse:collapse;font-size:12px;}
+.ct th{background:var(--navy);color:#fff;padding:9px 10px;text-align:center;font-weight:600;}
+.ct th:first-child{text-align:left;background:var(--navy2);}
+.ct td{padding:9px 10px;border-bottom:1px solid #eaeff8;line-height:1.4;}
+.ct td:not(:first-child){text-align:center;}
+.ct tr:hover td{background:#f5f8ff;}
+.ct .lc{font-weight:600;color:var(--navy);background:#f8fafd;}
+.ck{color:var(--success);font-size:15px;}
+.wk{color:var(--warn);font-size:13px;}
 
-  /* CAPEX */
-  .capex-box { background: linear-gradient(135deg, var(--navy), var(--blue)); border-radius: 12px; padding: 20px; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 20px; }
-  .capex-value { font-size: 48px; font-weight: 900; line-height: 1; }
-  .capex-unit { font-size: 16px; opacity: .8; }
-  .capex-details { flex: 1; }
-  .capex-details p { font-size: 13px; opacity: .85; margin-bottom: 4px; line-height: 1.6; }
+/* ── DF SCALE ── */
+.df-ruler{height:12px;border-radius:6px;background:linear-gradient(90deg,#2d5fa0,#5ab5e0,#90d4a0,#d4c843,#d46843);margin:30px 0 8px;position:relative;}
+.df-mk{position:absolute;top:-26px;transform:translateX(-50%);font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;}
+.df-mk-line{width:2px;margin-top:2px;}
+.df-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;}
+.df-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.df-chip{padding:5px 12px;border-radius:16px;font-size:11px;font-weight:600;border:2px solid;}
 
-  /* PHASE TRACKER */
-  .phase-track { display: flex; gap: 0; margin: 16px 0; }
-  .phase-item { flex: 1; position: relative; }
-  .phase-item:not(:last-child)::after { content: ''; position: absolute; right: -1px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 14px solid; z-index: 2; }
-  .phase-box { padding: 10px 6px 10px 14px; text-align: center; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .phase-box span { font-size: 11px; font-weight: 700; }
-  .phase-box small { font-size: 10px; opacity: .8; margin-top: 2px; }
-  .p-done { background: var(--blue); color: #fff; }
-  .p-done::after { border-left-color: var(--blue); }
-  .p-active { background: var(--copper); color: #fff; }
-  .p-active::after { border-left-color: var(--copper); }
-  .p-future { background: #dde4f0; color: var(--muted); }
-  .p-future::after { border-left-color: #dde4f0; }
-  .p-first { border-radius: 8px 0 0 8px; }
-  .p-last { border-radius: 0 8px 8px 0; }
+/* ── PHASE TRACK ── */
+.phase-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0;}
+.ps{padding:9px 4px;border-radius:7px;text-align:center;}
+.ps span{display:block;font-size:11px;font-weight:700;}
+.ps small{display:block;font-size:10px;margin-top:2px;opacity:.85;}
+.ps-done{background:var(--blue);color:#fff;}
+.ps-active{background:var(--copper);color:#fff;}
+.ps-future{background:#dde4f0;color:var(--muted);}
 
-  /* CHART CONTAINER */
-  .chart-wrap { position: relative; height: 260px; }
+/* ── RISK LIST ── */
+.risk-list{list-style:none;}
+.risk-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #eaeff8;}
+.risk-item:last-child{border-bottom:none;}
+.risk-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.rd-h{background:var(--danger);}
+.rd-m{background:var(--warn);}
+.rd-l{background:var(--success);}
+.risk-title{font-size:12px;font-weight:700;color:var(--navy);}
+.risk-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5;}
+.risk-lv{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.lh{background:#fdecea;color:var(--danger);}
+.lm{background:#fef3e2;color:var(--warn);}
+.ll{background:#e8f7ef;color:var(--success);}
 
-  /* FOOTER */
-  .footer { text-align: center; padding: 20px; font-size: 11px; color: var(--muted); margin-top: 10px; }
+/* ── CAPEX BOX ── */
+.capex-box{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:12px;padding:18px;color:#fff;margin-bottom:14px;}
+.capex-val{font-size:42px;font-weight:900;line-height:1;}
+.capex-unit{font-size:15px;opacity:.8;}
+.capex-desc{font-size:12px;opacity:.85;margin-top:4px;line-height:1.65;}
 
-  /* RESPONSIVE */
-  @media (max-width: 768px) {
-    .grid4 { grid-template-columns: 1fr 1fr; }
-    .grid3, .grid2, .horizon-row { grid-template-columns: 1fr; }
-    .nav-tabs { display: none; }
-    .rm-item, .rm-item.left { flex-direction: column; padding-left: 24px; }
-    .rm-line { left: 12px; }
-    .rm-dot { left: 12px; }
-    .rm-content, .rm-item.left .rm-content { margin-left: 0; margin-right: 0; max-width: 100%; text-align: left; }
-  }
+/* ── 5-STEPS (vertical on all screens) ── */
+.steps-v{display:flex;flex-direction:column;gap:6px;margin:10px 0;}
+.step-v{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:#fff;}
+.step-v .sv-num{font-size:11px;font-weight:700;opacity:.8;flex-shrink:0;width:50px;}
+.step-v .sv-main{font-size:13px;font-weight:700;}
+.step-v .sv-sub{font-size:11px;opacity:.8;margin-top:1px;}
+.sv1{background:var(--blue);}
+.sv2{background:#2a4f85;}
+.sv3{background:var(--copper);}
+.sv4{background:#a06530;}
+.sv5{background:var(--gold);}
+
+/* ── APP CARDS ── */
+.app-cards{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.app-card{border-radius:10px;padding:13px;border-left:4px solid;}
+.app-card-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.app-card-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* ── CHART WRAP ── */
+.chart-wrap{position:relative;height:220px;}
+
+/* ── SUMMARY BOX ── */
+.summary-box{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:12px;padding:18px;margin-bottom:14px;}
+.summary-box .sb-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sb-item{background:rgba(255,255,255,.1);border-radius:10px;padding:13px;margin-bottom:8px;}
+.sb-item:last-child{margin-bottom:0;}
+.sb-item-title{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:5px;}
+.sb-item-desc{font-size:11px;opacity:.85;line-height:1.65;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .desk-tabs{display:none;}
+  .bottom-nav{display:block;}
+  .g4{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr;}
+  .g2{grid-template-columns:1fr;}
+  .chart-wrap{height:200px;}
+  .phase-steps{grid-template-columns:1fr 1fr;}
+}
+@media(min-width:641px) and (max-width:900px){
+  .g4{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr 1fr;}
+}
 </style>
 </head>
 <body>
 
-<nav>
+<!-- TOP NAV -->
+<nav class="top-nav">
   <div class="nav-brand">
-    <div class="logo">台虹</div>
-    <h1>台虹科技 Taiflex</h1>
-    <span>法人說明會 2026.03.12</span>
+    <div class="nav-logo">台虹</div>
+    <div>
+      <div class="nav-title">台虹科技 Taiflex</div>
+      <div class="nav-sub">法人說明會 2026.03.12</div>
+    </div>
   </div>
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="showPage('overview')">總覽</button>
-    <button class="nav-tab" onclick="showPage('tech')">技術佈局</button>
-    <button class="nav-tab" onclick="showPage('roadmap')">Roadmap</button>
-    <button class="nav-tab" onclick="showPage('finance')">財務展望</button>
-    <button class="nav-tab" onclick="showPage('risk')">風險分析</button>
+  <div class="desk-tabs">
+    <button class="desk-tab active" onclick="showPage('overview',this)">總覽</button>
+    <button class="desk-tab" onclick="showPage('tech',this)">技術佈局</button>
+    <button class="desk-tab" onclick="showPage('roadmap',this)">Roadmap</button>
+    <button class="desk-tab" onclick="showPage('finance',this)">財務展望</button>
+    <button class="desk-tab" onclick="showPage('risk',this)">風險分析</button>
   </div>
-  <div class="date-badge">更新日期：2026 / 03 / 12</div>
+  <div class="date-badge">2026 / 03 / 12</div>
 </nav>
 
-<!-- ==================== PAGE 1: OVERVIEW ==================== -->
+<!-- PAGES -->
+<!-- ===== OVERVIEW ===== -->
 <div id="page-overview" class="page active">
+  <div style="margin-top:16px">
 
-  <div class="grid4" style="margin-top:20px">
-    <div class="kpi copper">
-      <div class="kpi-label">Q1 2026 營收展望（YoY）</div>
-      <div class="kpi-value">中高<small>個位數</small></div>
-      <div class="kpi-sub">受惠去年下半年新機熱度延續</div>
-      <span class="kpi-badge badge-up">▲ 優於去年同期</span>
+    <div class="g4">
+      <div class="kpi c">
+        <div class="kpi-lbl">Q1 2026 營收 YoY</div>
+        <div class="kpi-val">中高<small>個位數</small></div>
+        <div class="kpi-sub">去年下半年新機熱度延續</div>
+        <span class="badge bu">▲ 優於去年同期</span>
+      </div>
+      <div class="kpi r">
+        <div class="kpi-lbl">Q2–Q3 展望</div>
+        <div class="kpi-val">保<small>守</small></div>
+        <div class="kpi-sub">軟板材料個位數年減</div>
+        <span class="badge bd">主動收斂低毛利單</span>
+      </div>
+      <div class="kpi g">
+        <div class="kpi-lbl">PTFE 目標毛利率</div>
+        <div class="kpi-val">40<small>%+</small></div>
+        <div class="kpi-sub">自主配方 + 無玻纖製程</div>
+        <span class="badge bu">高於業界標準</span>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">資本支出 2026</div>
+        <div class="kpi-val">&lt;10<small>億</small></div>
+        <div class="kpi-sub">維持過往常態水準</div>
+        <span class="badge bb">視驗證進度追加</span>
+      </div>
     </div>
-    <div class="kpi red">
-      <div class="kpi-label">Q2–Q3 展望</div>
-      <div class="kpi-value">保<small>守</small></div>
-      <div class="kpi-sub">軟板材料預估個位數年減</div>
-      <span class="kpi-badge badge-down">主動收斂低毛利單</span>
-    </div>
-    <div class="kpi green">
-      <div class="kpi-label">PTFE 目標毛利率</div>
-      <div class="kpi-value">40<small>%+</small></div>
-      <div class="kpi-sub">自主配方 + 無玻纖製程優勢</div>
-      <span class="kpi-badge badge-up">高於業界標準</span>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">資本支出（2026）</div>
-      <div class="kpi-value">&lt;10<small>億 NTD</small></div>
-      <div class="kpi-sub">維持過往常態水準</div>
-      <span class="kpi-badge badge-blue">視驗證進度追加</span>
-    </div>
-  </div>
 
-  <div class="horizon-row">
-    <div class="horizon-card h1">
-      <div class="hc-period">Horizon 1 ｜ 2026 前三季</div>
-      <div class="hc-title">核心策略：<br>質大於量，捍衛毛利</div>
-      <div class="hc-tag">防禦轉進攻</div>
-      <div class="hc-desc">
-        面對 AI 資源排擠與零組件成本上漲，主動放棄低利潤訂單，推動價格調整。Q1 毛利率顯著改善，確立獲利優先策略。
-      </div>
+    <div class="hz hz1">
+      <div class="hz-period">Horizon 1 ｜ 2026 前三季</div>
+      <div class="hz-title">核心策略：質大於量，捍衛毛利</div>
+      <div class="hz-tag">防禦轉進攻</div>
+      <div class="hz-desc">面對 AI 資源排擠與零組件成本上漲，主動放棄低利潤訂單，推動價格調整。Q1 毛利率顯著改善，確立獲利優先策略。</div>
     </div>
-    <div class="horizon-card h2">
-      <div class="hc-period">Horizon 2 &amp; 3 ｜ 2026–2027</div>
-      <div class="hc-title">核心策略：<br>高階技術變現</div>
-      <div class="hc-tag">高毛利新成長引擎</div>
-      <div class="hc-desc">
-        鎖定 AI 伺服器（M9/PTFE）與半導體先進封裝（Fan-out 薄膜），啟動高毛利新成長引擎。Hybrid 2026 年先行，純 O-PTFE 2027 H2 量產。
-      </div>
-    </div>
-  </div>
 
-  <div class="grid3">
-    <div class="card">
-      <h3><span class="icon icon-blue">📦</span>初期 PTFE 產能目標</h3>
-      <div style="text-align:center; padding: 10px 0;">
-        <div style="font-size: 42px; font-weight: 900; color: var(--navy);">50,000</div>
-        <div style="font-size: 14px; color: var(--muted);">平方米 / 月</div>
-        <div style="font-size: 12px; color: var(--muted); margin-top:4px;">≈ 15 萬張 CCL / 月</div>
+    <div class="hz hz2">
+      <div class="hz-period">Horizon 2 &amp; 3 ｜ 2026–2027</div>
+      <div class="hz-title">核心策略：高階技術變現</div>
+      <div class="hz-tag">高毛利新成長引擎</div>
+      <div class="hz-desc">鎖定 AI 伺服器（M9/PTFE）與半導體先進封裝（Fan-out 薄膜），啟動高毛利新成長引擎。Hybrid 2026 先行，純 O-PTFE 2027 H2 量產。</div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title"><span class="ci ci-b">📦</span>初期 PTFE 產能目標</div>
+        <div style="text-align:center;padding:8px 0 4px">
+          <div style="font-size:38px;font-weight:900;color:var(--navy)">50,000</div>
+          <div style="font-size:13px;color:var(--muted)">平方米 / 月</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">≈ 15 萬張 CCL / 月</div>
+        </div>
+        <div class="pr-row" style="margin-top:12px">
+          <div class="pr-lbl"><span>市場總需求佔比</span><span style="color:var(--danger)">&lt;5%</span></div>
+          <div class="pr-bar"><div class="pr-fill fc" style="width:5%"></div></div>
+        </div>
+        <div class="pr-row">
+          <div class="pr-lbl"><span>目標市場份額</span><span>20–30%</span></div>
+          <div class="pr-bar"><div class="pr-fill fb" style="width:25%"></div></div>
+        </div>
       </div>
-      <div class="progress-row" style="margin-top:14px">
-        <div class="progress-label"><span>市場總需求佔比</span><span style="color:var(--danger)">&lt; 5%</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-copper" style="width:5%"></div></div>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label"><span>目標市場份額（allocation）</span><span>20–30%</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-blue" style="width:25%"></div></div>
+      <div class="card">
+        <div class="card-title"><span class="ci ci-c">⚙️</span>三大業務進度</div>
+        <div class="pr-row">
+          <div class="pr-lbl"><span>軟板材料（現有）</span><span>穩定</span></div>
+          <div class="pr-bar"><div class="pr-fill fb" style="width:80%"></div></div>
+        </div>
+        <div class="pr-row">
+          <div class="pr-lbl"><span>Hybrid PTFE</span><span>驗證中</span></div>
+          <div class="pr-bar"><div class="pr-fill fw" style="width:35%"></div></div>
+        </div>
+        <div class="pr-row">
+          <div class="pr-lbl"><span>純 O-PTFE M9</span><span>研發/驗證</span></div>
+          <div class="pr-bar"><div class="pr-fill fc" style="width:20%"></div></div>
+        </div>
+        <div class="pr-row">
+          <div class="pr-lbl"><span>半導體薄膜（FIB）</span><span>小批量 EV</span></div>
+          <div class="pr-bar"><div class="pr-fill fg" style="width:25%"></div></div>
+        </div>
       </div>
     </div>
+
     <div class="card">
-      <h3><span class="icon icon-copper">⚙️</span>三大業務進度</h3>
-      <div class="progress-row">
-        <div class="progress-label"><span>軟板材料（現有業務）</span><span>穩定運營</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-blue" style="width:80%"></div></div>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label"><span>AI 伺服器 PTFE（Hybrid）</span><span>驗證中</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-warn" style="width:35%"></div></div>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label"><span>純 O-PTFE（M9 主板）</span><span>研發/驗證</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-copper" style="width:20%"></div></div>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label"><span>半導體封裝薄膜（FIB）</span><span>小批量 EV</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-green" style="width:25%"></div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3><span class="icon icon-green">🎯</span>核心競爭優勢</h3>
-      <ul style="list-style:none; font-size:13px; color:var(--text);">
-        <li style="padding:7px 0; border-bottom:1px solid #eaeff8; display:flex; gap:8px;">
-          <span style="color:var(--copper)">◆</span>
-          <span><b>DF 值達 0.004</b>，超越業界 M9 門檻（＜0.010）</span>
-        </li>
-        <li style="padding:7px 0; border-bottom:1px solid #eaeff8; display:flex; gap:8px;">
-          <span style="color:var(--copper)">◆</span>
-          <span><b>銅箔接著力超同業 1 倍</b>，完美搭配 HVLP 高階銅箔</span>
-        </li>
-        <li style="padding:7px 0; border-bottom:1px solid #eaeff8; display:flex; gap:8px;">
-          <span style="color:var(--copper)">◆</span>
-          <span><b>自主配方</b>（無玻纖樹脂深厚積累）</span>
-        </li>
-        <li style="padding:7px 0; border-bottom:1px solid #eaeff8; display:flex; gap:8px;">
-          <span style="color:var(--copper)">◆</span>
-          <span><b>Roll-to-Roll + Sheet</b> 雙形態供應</span>
-        </li>
-        <li style="padding:7px 0; display:flex; gap:8px;">
-          <span style="color:var(--copper)">◆</span>
-          <span>鑽孔與成膜能力<b>優於競爭對手</b>（Rogers 等）</span>
-        </li>
+      <div class="card-title"><span class="ci ci-g">🎯</span>核心競爭優勢</div>
+      <ul style="list-style:none;font-size:12px">
+        <li style="padding:7px 0;border-bottom:1px solid #eaeff8;display:flex;gap:8px"><span style="color:var(--copper);flex-shrink:0">◆</span><span><b>DF 值達 0.004</b>，超越業界 M9 門檻（&lt;0.010）</span></li>
+        <li style="padding:7px 0;border-bottom:1px solid #eaeff8;display:flex;gap:8px"><span style="color:var(--copper);flex-shrink:0">◆</span><span><b>銅箔接著力超同業 1 倍</b>，完美搭配 HVLP 高階銅箔</span></li>
+        <li style="padding:7px 0;border-bottom:1px solid #eaeff8;display:flex;gap:8px"><span style="color:var(--copper);flex-shrink:0">◆</span><span><b>自主配方</b>（無玻纖樹脂深厚積累，不依賴外部供應商）</span></li>
+        <li style="padding:7px 0;border-bottom:1px solid #eaeff8;display:flex;gap:8px"><span style="color:var(--copper);flex-shrink:0">◆</span><span><b>Roll-to-Roll + Sheet</b> 雙形態供應，優於同業</span></li>
+        <li style="padding:7px 0;display:flex;gap:8px"><span style="color:var(--copper);flex-shrink:0">◆</span><span>鑽孔與成膜能力優於競爭對手（Rogers 等國際大廠）</span></li>
       </ul>
     </div>
-  </div>
 
-  <div class="footer">台虹科技 Taiflex Scientific Co., Ltd. ｜ 法人說明會資料整理 2026.03.12 ｜ 本頁資料僅供參考</div>
+  </div>
 </div>
 
-<!-- ==================== PAGE 2: TECH ==================== -->
+<!-- ===== TECH ===== -->
 <div id="page-tech" class="page">
-
-  <div style="margin-top:20px">
+  <div style="margin-top:16px">
     <div class="section-title">AI 伺服器材料技術對比</div>
-    <div class="section-subtitle">Hybrid 混壓版本為短期過渡，純 O-PTFE 為終端客戶指定的終極解方</div>
-  </div>
+    <div class="section-sub">Hybrid 為短期過渡，純 O-PTFE 為終端客戶指定終極解方</div>
 
-  <div class="card">
-    <h3><span class="icon icon-blue">📊</span>方案比較矩陣</h3>
-    <table class="compare-table">
-      <thead>
-        <tr>
-          <th>比較項目</th>
-          <th style="background:var(--blue2)">混壓版本 (Hybrid)</th>
-          <th style="background:var(--copper)">純粹 O-PTFE（M9）</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="label-col">結構特性</td>
-          <td><span class="ct-hybrid">含玻纖支撐（1:1 搭配）</span></td>
-          <td><span class="ct-ptfe">100% 無玻纖</span></td>
-        </tr>
-        <tr>
-          <td class="label-col">市場定位</td>
-          <td>短期過渡方案</td>
-          <td><b>終端客戶唯一指定終極解方</b></td>
-        </tr>
-        <tr>
-          <td class="label-col">壓合溫度</td>
-          <td><span class="check">✓</span> 200°C+（現有設備可用）</td>
-          <td><span class="warn-icon">⚠</span> 需 &gt;300°C 高溫壓合機</td>
-        </tr>
-        <tr>
-          <td class="label-col">終端客戶態度</td>
-          <td>板廠主動提案</td>
-          <td><span class="check">✓</span> 終端積極指定</td>
-        </tr>
-        <tr>
-          <td class="label-col">預估量產時程</td>
-          <td><span class="check">✓</span> <b>2026 年</b>（非主板領域）</td>
-          <td><span class="warn-icon">⚠</span> <b>2027 H2</b>（驗證期長）</td>
-        </tr>
-        <tr>
-          <td class="label-col">毛利率</td>
-          <td>相同（僅差用量）</td>
-          <td>相同（僅差用量）</td>
-        </tr>
-        <tr>
-          <td class="label-col">驗證難度</td>
-          <td><span class="check">✓</span> 較低</td>
-          <td><span class="warn-icon">⚠</span> 極高（業界首例）</td>
-        </tr>
-        <tr>
-          <td class="label-col">設備門檻</td>
-          <td><span class="check">✓</span> 現有板廠設備相容</td>
-          <td><span class="warn-icon">⚠</span> 需採購高溫壓合機（訂單滿至 2027）</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <div class="card" style="overflow-x:auto">
+      <div class="card-title"><span class="ci ci-b">📊</span>方案比較矩陣</div>
+      <table class="ct">
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th style="background:var(--blue2)">Hybrid 混壓</th>
+            <th style="background:var(--copper)">純 O-PTFE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="lc">市場定位</td><td>短期過渡</td><td><b>終極解方</b></td></tr>
+          <tr><td class="lc">量產時程</td><td><span class="ck">✓</span> <b>2026</b></td><td><span class="wk">⚠</span> <b>2027 H2</b></td></tr>
+          <tr><td class="lc">壓合溫度</td><td><span class="ck">✓</span> 200°C+</td><td><span class="wk">⚠</span> &gt;300°C</td></tr>
+          <tr><td class="lc">驗證難度</td><td><span class="ck">✓</span> 較低</td><td><span class="wk">⚠</span> 極高</td></tr>
+          <tr><td class="lc">設備門檻</td><td><span class="ck">✓</span> 現有設備可用</td><td><span class="wk">⚠</span> 需新設備</td></tr>
+          <tr><td class="lc">終端態度</td><td>板廠主動提案</td><td><span class="ck">✓</span> 終端積極指定</td></tr>
+          <tr><td class="lc">毛利率</td><td colspan="2" style="text-align:center">相同（僅差用量）</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-  <div class="grid2">
     <div class="card">
-      <h3><span class="icon icon-blue">📏</span>Df 值競爭定位（數值越小越好）</h3>
-      <div class="df-scale">
-        <div style="position:relative; margin: 30px 0 10px;">
-          <div class="df-ruler"></div>
-          <!-- Markers -->
-          <div class="df-marker" style="left:0%; top:-30px; color:var(--danger)">
-            <span>M9 門檻</span>
-            <div class="df-marker-line" style="background:var(--danger)"></div>
-          </div>
-          <div class="df-marker" style="left:10%; top:-30px; color:var(--warn)">
-            <span>競爭對手</span>
-            <div class="df-marker-line" style="background:var(--warn)"></div>
-          </div>
-          <div class="df-marker" style="left:60%; top:-30px; color:var(--blue)">
-            <span style="color:var(--blue)">台虹標準版</span>
-            <div class="df-marker-line" style="background:var(--blue)"></div>
-          </div>
-          <div class="df-marker" style="left:100%; top:-30px; color:var(--copper)">
-            <span style="color:var(--copper)">台虹高階版</span>
-            <div class="df-marker-line" style="background:var(--copper)"></div>
-          </div>
+      <div class="card-title"><span class="ci ci-b">📏</span>Df 值競爭定位（數值越小越好）</div>
+      <div style="position:relative;margin-top:10px">
+        <div class="df-ruler">
+          <div class="df-mk" style="left:0%;color:var(--danger)"><span>M9門檻</span><div class="df-mk-line" style="height:20px;background:var(--danger)"></div></div>
+          <div class="df-mk" style="left:17%;color:var(--warn)"><span>競爭對手</span><div class="df-mk-line" style="height:20px;background:var(--warn)"></div></div>
+          <div class="df-mk" style="left:67%;color:var(--blue)"><span style="color:var(--blue)">台虹標準</span><div class="df-mk-line" style="height:20px;background:var(--blue)"></div></div>
+          <div class="df-mk" style="left:100%;color:var(--copper)"><span style="color:var(--copper)">台虹頂尖</span><div class="df-mk-line" style="height:20px;background:var(--copper)"></div></div>
         </div>
-        <div class="df-label-row">
-          <span>0.010 (M9 門檻)</span>
-          <span>0.009 (競爭對手極限)</span>
-          <span>0.006 (台虹標準)</span>
-          <span>0.004 (台虹頂尖)</span>
-        </div>
+        <div class="df-labels"><span>0.010</span><span>0.009</span><span>0.006</span><span>0.004</span></div>
       </div>
       <div class="df-chips">
-        <div class="df-chip" style="border-color:var(--danger); color:var(--danger)">M9 市場定義：DF &lt; 0.010</div>
-        <div class="df-chip" style="border-color:var(--blue); color:var(--blue)">台虹標準：0.006（Tier 1）</div>
-        <div class="df-chip" style="border-color:var(--copper); color:var(--copper)">台虹最佳：0.004（具備 M10 潛力）</div>
+        <div class="df-chip" style="border-color:var(--danger);color:var(--danger)">M9 定義：&lt;0.010</div>
+        <div class="df-chip" style="border-color:var(--blue);color:var(--blue)">台虹標準：0.006</div>
+        <div class="df-chip" style="border-color:var(--copper);color:var(--copper)">台虹最佳：0.004（M10 潛力）</div>
       </div>
     </div>
+
     <div class="card">
-      <h3><span class="icon icon-copper">🔬</span>半導體先進封裝：技術演進</h3>
-      <div style="display:flex; gap:12px; margin-bottom:16px; align-items:stretch;">
-        <div style="flex:1; background:#fdecea; border-radius:10px; padding:14px; text-align:center;">
-          <div style="font-size:11px; font-weight:700; color:var(--danger); margin-bottom:6px;">過去（Liquid）</div>
-          <div style="font-size:30px; margin:8px 0;">💧</div>
-          <div style="font-size:12px; color:#888">清洗匹配問題<br>塗佈不均風險<br>良率不穩定</div>
+      <div class="card-title"><span class="ci ci-c">🔬</span>半導體封裝：液態膠 → 薄膜（FIB）</div>
+      <div class="g2" style="margin-bottom:12px">
+        <div style="background:#fdecea;border-radius:9px;padding:12px;text-align:center">
+          <div style="font-size:10px;font-weight:700;color:var(--danger);margin-bottom:6px">過去 Liquid</div>
+          <div style="font-size:26px;margin:6px 0">💧</div>
+          <div style="font-size:11px;color:#888;line-height:1.5">清洗匹配問題<br>塗佈不均風險</div>
         </div>
-        <div style="display:flex; align-items:center; font-size:24px; color:var(--blue)">→</div>
-        <div style="flex:1; background:#e8f7ef; border-radius:10px; padding:14px; text-align:center;">
-          <div style="font-size:11px; font-weight:700; color:var(--success); margin-bottom:6px;">現在 / 未來（Film）</div>
-          <div style="font-size:30px; margin:8px 0;">🎞️</div>
-          <div style="font-size:12px; color:#555">清洗問題已解決<br>高精度暫時接著層<br>進入小批量 EV 驗證</div>
+        <div style="background:#e8f7ef;border-radius:9px;padding:12px;text-align:center">
+          <div style="font-size:10px;font-weight:700;color:var(--success);margin-bottom:6px">現在 Film ✓</div>
+          <div style="font-size:26px;margin:6px 0">🎞️</div>
+          <div style="font-size:11px;color:#555;line-height:1.5">清洗問題已解決<br>進入小批量 EV 驗證</div>
         </div>
       </div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px">工程驗證進程（6–9 個月週期）</div>
+      <div class="phase-steps">
+        <div class="ps ps-active"><span>Phase 1</span><small>小批量 EV ▶</small></div>
+        <div class="ps ps-future"><span>Phase 2</span><small>品保稽核</small></div>
+        <div class="ps ps-future"><span>Phase 3</span><small>參數調整</small></div>
+        <div class="ps ps-future"><span>Phase 4</span><small>大批量 EV</small></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:9px">⚠ 新材料僅導入新案。預估 2026–2027 年佔整體營收 &lt;10%。</div>
+    </div>
 
-      <!-- Phase tracker -->
-      <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px;">工程驗證進程（6–9 個月週期）</div>
-      <div class="phase-track">
-        <div class="phase-item">
-          <div class="phase-box p-done p-first">
-            <span>Phase 1</span>
-            <small>小批量 EV</small>
-          </div>
-        </div>
-        <div class="phase-item">
-          <div class="phase-box p-active">
-            <span>Phase 2</span>
-            <small>品保稽核</small>
-          </div>
-        </div>
-        <div class="phase-item">
-          <div class="phase-box p-future">
-            <span>Phase 3</span>
-            <small>參數調整</small>
-          </div>
-        </div>
-        <div class="phase-item">
-          <div class="phase-box p-future p-last">
-            <span>Phase 4</span>
-            <small>大批量 EV</small>
-          </div>
-        </div>
+    <div class="card">
+      <div class="card-title"><span class="ci ci-g">⚡</span>銅箔接著力：台虹獨家優勢</div>
+      <div class="pr-row">
+        <div class="pr-lbl"><span>競爭對手平均</span><span style="color:var(--danger)">差</span></div>
+        <div class="pr-bar"><div class="pr-fill" style="width:30%;background:var(--danger)"></div></div>
       </div>
-      <div style="font-size:12px; color:var(--muted); margin-top:10px;">
-        ⚠ 新材料僅能導入新案，無法替換既有舊案。預估 2026–2027 年佔整體營收 &lt;10%。
+      <div class="pr-row">
+        <div class="pr-lbl"><span>台虹 O-PTFE</span><span style="color:var(--success)">超越同業 &gt;1 倍</span></div>
+        <div class="pr-bar"><div class="pr-fill fg" style="width:75%"></div></div>
+      </div>
+      <div style="background:#f5ede3;border-radius:9px;padding:12px;margin-top:4px">
+        <div style="font-size:11px;font-weight:700;color:var(--copper);margin-bottom:6px">🔑 獨家解決方案</div>
+        <ul style="list-style:none;font-size:11px;color:var(--text)">
+          <li style="padding:3px 0">• 基於軟板樹脂配方深厚底蘊</li>
+          <li style="padding:3px 0">• 獨家填料 + 高溫處理技術</li>
+          <li style="padding:3px 0">• 完全無縫搭配 HVLP35 頂級平滑銅箔</li>
+        </ul>
       </div>
     </div>
-  </div>
 
-  <div class="card">
-    <h3><span class="icon icon-blue">⚡</span>高階銅箔接著力：台虹獨家優勢</h3>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
-      <div>
-        <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">業界痛點：高階銅箔（低粗糙度 Rz）與 PTFE 接著力極差，為多數競爭對手致命傷</div>
-        <div class="progress-row">
-          <div class="progress-label"><span>競爭對手平均</span><span style="color:var(--danger)">接著力差</span></div>
-          <div class="progress-bar"><div class="progress-fill" style="width:30%; background:var(--danger)"></div></div>
-        </div>
-        <div class="progress-row">
-          <div class="progress-label"><span>台虹 O-PTFE</span><span style="color:var(--success)">超越同業 &gt;1 倍</span></div>
-          <div class="progress-bar"><div class="progress-fill fill-green" style="width:75%"></div></div>
-        </div>
-      </div>
-      <div>
-        <div style="background:#f5ede3; border-radius:10px; padding:16px;">
-          <div style="font-size:12px; font-weight:700; color:var(--copper); margin-bottom:8px;">🔑 台虹獨家解決方案</div>
-          <ul style="list-style:none; font-size:12px; color:var(--text);">
-            <li style="padding:4px 0">• 基於軟板樹脂配方深厚底蘊</li>
-            <li style="padding:4px 0">• 獨家填料 + 高溫處理技術</li>
-            <li style="padding:4px 0">• 銅箔接著力超越競爭對手 <b>1 倍以上</b></li>
-            <li style="padding:4px 0">• 完全無縫搭配 HVLP35 等頂級平滑銅箔</li>
-          </ul>
-        </div>
-      </div>
-    </div>
   </div>
-
 </div>
 
-<!-- ==================== PAGE 3: ROADMAP ==================== -->
+<!-- ===== ROADMAP ===== -->
 <div id="page-roadmap" class="page">
-  <div style="margin-top:20px">
+  <div style="margin-top:16px">
     <div class="section-title">2025–2027 價值創造藍圖</div>
-    <div class="section-subtitle">從短期利潤防禦到 2027 年高階算力材料全面量產</div>
-  </div>
+    <div class="section-sub">從短期利潤防禦到 2027 年高階算力材料全面量產</div>
 
-  <div class="roadmap">
-    <div class="rm-line"></div>
+    <div class="rm-wrap">
+      <div class="rm-line"></div>
 
-    <div class="rm-item left">
-      <div class="rm-content">
-        <div class="rm-year">2025</div>
-        <div class="rm-title">📱 軟板材料：手機新機熱度支撐</div>
-        <div class="rm-desc">受益於手機新機週期，電子材料基期偏高，營收維持中高個位數成長。半導體薄膜（Film）啟動小批量工程驗證（6–9 個月週期）。</div>
-        <span class="rm-tag" style="background:#e3edf8; color:var(--blue)">財務與營運</span>
+      <div class="rm-item">
+        <div class="rm-dot"></div>
+        <div class="rm-content">
+          <div class="rm-year">2025</div>
+          <div class="rm-title">📱 軟板材料：手機新機熱度支撐</div>
+          <div class="rm-desc">受益手機新機週期，電子材料基期偏高，營收維持中高個位數成長。半導體薄膜（Film）啟動小批量工程驗證。</div>
+          <span class="rm-tag" style="background:#e3edf8;color:var(--blue)">財務與營運</span>
+        </div>
       </div>
-      <div class="rm-dot" style="top:20px"></div>
+
+      <div class="rm-item">
+        <div class="rm-dot c"></div>
+        <div class="rm-content">
+          <div class="rm-year">2026 Q1–Q3</div>
+          <div class="rm-title">🛡 Horizon 1：主動篩單，捍衛毛利</div>
+          <div class="rm-desc">面對高基期 + AI 排擠效應，放棄無利潤訂單，Q2 起全面調漲。軟板材料個位數年減，但整體毛利率顯著改善。</div>
+          <span class="rm-tag" style="background:#fef3e2;color:var(--warn)">防禦策略</span>
+        </div>
+      </div>
+
+      <div class="rm-item">
+        <div class="rm-dot g"></div>
+        <div class="rm-content">
+          <div class="rm-year">2026 H2</div>
+          <div class="rm-title">🔀 Hybrid 混壓版本首批導入</div>
+          <div class="rm-desc">解決高階玻纖布缺貨問題。現有板廠設備（200°C+）即可使用，驗證難度低，率先在非 AI 主板領域商業化。A 市廠商積極合作中。</div>
+          <span class="rm-tag" style="background:#e8f7ef;color:var(--success)">首批商業化</span>
+        </div>
+      </div>
+
+      <div class="rm-item">
+        <div class="rm-dot c"></div>
+        <div class="rm-content">
+          <div class="rm-year">2026 底–2027 初</div>
+          <div class="rm-title">🎞 半導體薄膜（FIB）驗證完成</div>
+          <div class="rm-desc">Fan-out 暫時接著層通過客戶端工程驗證，新案開始導入，貢獻高附加值營收。預估佔整體營收 &lt;10%。</div>
+          <span class="rm-tag" style="background:#e3edf8;color:var(--blue)">半導體封裝</span>
+        </div>
+      </div>
+
+      <div class="rm-item">
+        <div class="rm-dot" style="background:var(--gold);box-shadow:0 0 0 2px var(--gold)"></div>
+        <div class="rm-content" style="border:2px solid var(--gold)">
+          <div class="rm-year" style="color:var(--gold)">2027 H2 🎯 最終目標</div>
+          <div class="rm-title">🚀 純 O-PTFE 大規模量產</div>
+          <div class="rm-desc">全 PTFE（M9 等級）AI 伺服器主板正式量產。初期月產能 5 萬平方米（15 萬張 CCL）。若取得 20–30% Allocation，營收具備翻倍潛力。毛利率目標 40%+。</div>
+          <span class="rm-tag" style="background:linear-gradient(90deg,var(--copper),var(--gold));color:#fff">★ 高毛利爆發期</span>
+        </div>
+      </div>
     </div>
 
-    <div class="rm-item">
-      <div class="rm-dot copper" style="top:20px"></div>
-      <div class="rm-content">
-        <div class="rm-year">2026 Q1–Q3</div>
-        <div class="rm-title">🛡 Horizon 1：主動篩單，捍衛毛利</div>
-        <div class="rm-desc">面對高基期 + AI 排擠效應，放棄無利潤訂單，Q2 起全面調漲。軟板材料個位數年減，但整體毛利率顯著改善。</div>
-        <span class="rm-tag" style="background:#fef3e2; color:var(--warn)">防禦策略</span>
+    <div class="card">
+      <div class="card-title"><span class="ci ci-c">🗺</span>O-PTFE 量產五大里程碑</div>
+      <div class="steps-v">
+        <div class="step-v sv1">
+          <div class="sv-num">Step 1</div>
+          <div><div class="sv-main">材料配方調教</div><div class="sv-sub">解決剛性 + 操作性問題</div></div>
+        </div>
+        <div class="step-v sv2">
+          <div class="sv-num">Step 2</div>
+          <div><div class="sv-main">終端與板廠驗證</div><div class="sv-sub">全層 O-PTFE 架構，重建可靠度數據</div></div>
+        </div>
+        <div class="step-v sv3">
+          <div class="sv-num">Step 3</div>
+          <div><div class="sv-main">高溫設備建置</div><div class="sv-sub">&gt;300°C 壓合機，克服全球設備短缺</div></div>
+        </div>
+        <div class="step-v sv4">
+          <div class="sv-num">Step 4</div>
+          <div><div class="sv-main">品保稽核與試產</div><div class="sv-sub">反覆參數調整與小批量測試</div></div>
+        </div>
+        <div class="step-v sv5">
+          <div class="sv-num">Step 5 🏁</div>
+          <div><div class="sv-main">大批量量產</div><div class="sv-sub">2027 H2 正式 Mass Production</div></div>
+        </div>
       </div>
     </div>
 
-    <div class="rm-item left">
-      <div class="rm-content">
-        <div class="rm-year">2026 H2</div>
-        <div class="rm-title">🔀 Hybrid 混壓版本首批導入</div>
-        <div class="rm-desc">解決高階玻纖布缺貨問題。混壓板利用現有板廠設備（200°C+），驗證難度低，率先在非 AI 主板領域商業化。A 市廠商積極合作中。</div>
-        <span class="rm-tag" style="background:#e8f7ef; color:var(--success)">首批商業化</span>
+    <div class="card">
+      <div class="card-title"><span class="ci ci-b">🖥</span>應用延伸路徑</div>
+      <div class="app-cards">
+        <div class="app-card" style="background:#e3edf8;border-color:var(--blue)">
+          <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">核心應用（最高優先）</div>
+          <div class="app-card-title">AI 伺服器主板 / 正交背板</div>
+          <div class="app-card-desc">終端客戶最明確指定的 O-PTFE 應用場景，目前資源投入的最高優先級。</div>
+        </div>
+        <div class="app-card" style="background:#f5ede3;border-color:var(--copper)">
+          <div style="font-size:10px;font-weight:700;color:var(--copper);margin-bottom:3px">延展應用 1（探詢中）</div>
+          <div class="app-card-title">高階網路交換器（Switch）</div>
+          <div class="app-card-desc">目前 M8 仍勉強應付，但客戶已主動展開 O-PTFE 升級合作探詢。</div>
+        </div>
+        <div class="app-card" style="background:#f0f0f0;border-color:#aaa">
+          <div style="font-size:10px;font-weight:700;color:#888;margin-bottom:3px">延展應用 2（架構定義期）</div>
+          <div class="app-card-title">共同封裝光學（CPO）</div>
+          <div class="app-card-desc">業界架構尚未確立，台虹技術已就位，具備隨時切入高頻設計的彈性。</div>
+        </div>
       </div>
-      <div class="rm-dot gold" style="top:20px"></div>
     </div>
 
-    <div class="rm-item">
-      <div class="rm-dot copper" style="top:20px"></div>
-      <div class="rm-content">
-        <div class="rm-year">2026 底–2027 初</div>
-        <div class="rm-title">🎞 半導體薄膜（FIB）驗證完成</div>
-        <div class="rm-desc">Fan-out 暫時性接著層材料通過客戶端工程驗證（品保稽核 + 參數調整）。新案開始導入，預估 2027 年起貢獻高附加值營收。</div>
-        <span class="rm-tag" style="background:#e3edf8; color:var(--blue)">半導體封裝</span>
-      </div>
-    </div>
-
-    <div class="rm-item left">
-      <div class="rm-content">
-        <div class="rm-year">2027 H2 🎯</div>
-        <div class="rm-title">🚀 純 O-PTFE 大規模量產</div>
-        <div class="rm-desc">全 PTFE（M9 等級）AI 伺服器主板正式量產。初期月產能 5 萬平方米（15 萬張 CCL）。若驗證通過並取得 Allocation，營收具備翻倍潛力。毛利率目標 40%+。</div>
-        <span class="rm-tag" style="background:linear-gradient(90deg,var(--copper),var(--gold)); color:#fff">★ 最終目標</span>
-      </div>
-      <div class="rm-dot" style="background:var(--gold); box-shadow:0 0 0 3px var(--gold); top:20px"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3><span class="icon icon-copper">🗺</span>O-PTFE 量產五大里程碑</h3>
-    <div style="display:flex; gap:0; overflow-x:auto; padding-bottom:4px;">
-      <div style="flex:1; min-width:140px; padding:14px 10px; background:var(--blue); color:#fff; border-radius:8px 0 0 8px; text-align:center;">
-        <div style="font-size:11px; font-weight:700; margin-bottom:6px;">Step 1</div>
-        <div style="font-size:12px; font-weight:600;">材料配方調教</div>
-        <div style="font-size:11px; opacity:.8; margin-top:4px;">解決剛性 + 操作性</div>
-      </div>
-      <div style="width:16px; height:0; border-top:26px solid transparent; border-bottom:26px solid transparent; border-left:16px solid var(--blue); margin-top:0; flex-shrink:0; align-self:center;"></div>
-      <div style="flex:1; min-width:140px; padding:14px 6px 14px 22px; background:#2a4f85; color:#fff; text-align:center;">
-        <div style="font-size:11px; font-weight:700; margin-bottom:6px;">Step 2</div>
-        <div style="font-size:12px; font-weight:600;">終端與板廠驗證</div>
-        <div style="font-size:11px; opacity:.8; margin-top:4px;">全層 O-PTFE 架構</div>
-      </div>
-      <div style="width:16px; height:0; border-top:26px solid transparent; border-bottom:26px solid transparent; border-left:16px solid #2a4f85; flex-shrink:0; align-self:center;"></div>
-      <div style="flex:1; min-width:140px; padding:14px 6px 14px 22px; background:var(--copper); color:#fff; text-align:center;">
-        <div style="font-size:11px; font-weight:700; margin-bottom:6px;">Step 3</div>
-        <div style="font-size:12px; font-weight:600;">高溫設備建置</div>
-        <div style="font-size:11px; opacity:.8; margin-top:4px;">&gt;300°C 壓合機</div>
-      </div>
-      <div style="width:16px; height:0; border-top:26px solid transparent; border-bottom:26px solid transparent; border-left:16px solid var(--copper); flex-shrink:0; align-self:center;"></div>
-      <div style="flex:1; min-width:140px; padding:14px 6px 14px 22px; background:#a06530; color:#fff; text-align:center;">
-        <div style="font-size:11px; font-weight:700; margin-bottom:6px;">Step 4</div>
-        <div style="font-size:12px; font-weight:600;">品保稽核試產</div>
-        <div style="font-size:11px; opacity:.8; margin-top:4px;">反覆參數調整</div>
-      </div>
-      <div style="width:16px; height:0; border-top:26px solid transparent; border-bottom:26px solid transparent; border-left:16px solid #a06530; flex-shrink:0; align-self:center;"></div>
-      <div style="flex:1; min-width:140px; padding:14px 6px 14px 22px; background:var(--gold); color:#fff; border-radius:0 8px 8px 0; text-align:center;">
-        <div style="font-size:11px; font-weight:700; margin-bottom:6px;">Step 5 🏁</div>
-        <div style="font-size:12px; font-weight:600;">大批量量產</div>
-        <div style="font-size:11px; opacity:.8; margin-top:4px;">2027 H2</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3><span class="icon icon-blue">🖥</span>應用延伸路徑</h3>
-    <div class="grid3" style="margin-bottom:0">
-      <div style="background:#e3edf8; border-radius:10px; padding:14px; border-left:4px solid var(--blue)">
-        <div style="font-size:12px; font-weight:700; color:var(--blue); margin-bottom:6px;">核心應用（最高優先）</div>
-        <div style="font-size:14px; font-weight:700; margin-bottom:4px;">AI 伺服器主板 / 正交背板</div>
-        <div style="font-size:12px; color:var(--muted)">終端客戶最明確指定的 O-PTFE 應用場景</div>
-      </div>
-      <div style="background:#f5ede3; border-radius:10px; padding:14px; border-left:4px solid var(--copper)">
-        <div style="font-size:12px; font-weight:700; color:var(--copper); margin-bottom:6px;">延展應用 1（探詢中）</div>
-        <div style="font-size:14px; font-weight:700; margin-bottom:4px;">高階網路交換器（Switch）</div>
-        <div style="font-size:12px; color:var(--muted)">目前 M8 仍勉強應付，但客戶已主動詢問 O-PTFE 升級</div>
-      </div>
-      <div style="background:#f0f0f0; border-radius:10px; padding:14px; border-left:4px solid #aaa">
-        <div style="font-size:12px; font-weight:700; color:#888; margin-bottom:6px;">延展應用 2（架構定義期）</div>
-        <div style="font-size:14px; font-weight:700; margin-bottom:4px;">共同封裝光學（CPO）</div>
-        <div style="font-size:12px; color:var(--muted)">業界架構尚未確立，台虹技術已就位隨時切入</div>
-      </div>
-    </div>
   </div>
 </div>
 
-<!-- ==================== PAGE 4: FINANCE ==================== -->
+<!-- ===== FINANCE ===== -->
 <div id="page-finance" class="page">
-  <div style="margin-top:20px">
+  <div style="margin-top:16px">
     <div class="section-title">財務展望與資本配置</div>
-    <div class="section-subtitle">短期收斂毛利，中長期以高附加值材料創造翻倍成長潛力</div>
-  </div>
+    <div class="section-sub">短期收斂毛利，中長期以高附加值材料創造翻倍成長潛力</div>
 
-  <div class="capex-box">
-    <div>
-      <div style="font-size:12px; opacity:.7; margin-bottom:4px; font-weight:600; letter-spacing:.5px">2026 資本支出（CAPEX）</div>
-      <div class="capex-value">10<span class="capex-unit">億</span></div>
-      <div style="font-size:12px; opacity:.7; margin-top:4px;">新台幣 ｜ 維持過往常態水準</div>
+    <div class="capex-box">
+      <div class="capex-val">10<span class="capex-unit"> 億 NTD</span></div>
+      <div style="font-size:10px;opacity:.7;font-weight:600;letter-spacing:.5px;margin-top:2px">2026 資本支出（CAPEX）</div>
+      <div class="capex-desc">
+        📌 現階段利用現有廠房，<b>不盲目擴張</b><br>
+        📌 已提前預訂高溫壓合設備（Berkel / GSW）<br>
+        📌 若終端加速採用，將<b>立即追加</b>（含建新廠）<br>
+        📌 設備交期 6–8 個月，含裝機調校近 <b>1 年前置期</b>
+      </div>
     </div>
-    <div class="capex-details">
-      <p>📌 現階段利用現有廠房空間進行 PTFE 產能建置，<b>不盲目擴張</b></p>
-      <p>📌 已提前預訂短期所需高溫壓合設備（德國 Berkel / 日本 GSW）</p>
-      <p>📌 若終端客戶加速採用，將<b>立即追加資本支出</b>（含建新廠）</p>
-      <p>📌 設備交期 6–8 個月，含裝機調校近 <b>1 年前置期</b></p>
-    </div>
-  </div>
 
-  <div class="grid2">
     <div class="card">
-      <h3><span class="icon icon-blue">📈</span>各季度營運預測</h3>
-      <div class="chart-wrap">
-        <canvas id="revenueChart"></canvas>
-      </div>
+      <div class="card-title"><span class="ci ci-b">📈</span>各季度營運預測</div>
+      <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
     </div>
-    <div class="card">
-      <h3><span class="icon icon-copper">💰</span>毛利率策略走勢</h3>
-      <div class="chart-wrap">
-        <canvas id="marginChart"></canvas>
-      </div>
-    </div>
-  </div>
 
-  <div class="grid2">
     <div class="card">
-      <h3><span class="icon icon-green">🚀</span>PTFE 導入後營收潛力</h3>
-      <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">若取得市場 20–30% Allocation 並全切換主板，營收具備翻倍潛力</div>
-      <div class="progress-row">
-        <div class="progress-label"><span>現有基準（軟板材料）</span><span>100%</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-blue" style="width:60%"></div></div>
+      <div class="card-title"><span class="ci ci-c">💰</span>毛利率策略走勢</div>
+      <div class="chart-wrap"><canvas id="marginChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ci ci-g">🚀</span>PTFE 導入後營收潛力</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">若取得市場 20–30% Allocation 並全切換主板，營收具備翻倍潛力</div>
+      <div class="pr-row">
+        <div class="pr-lbl"><span>現有基準（軟板材料）</span><span>100%</span></div>
+        <div class="pr-bar"><div class="pr-fill fb" style="width:60%"></div></div>
       </div>
-      <div class="progress-row">
-        <div class="progress-label"><span>+ Hybrid 混壓（2026）</span><span>+20–30%</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-warn" style="width:75%"></div></div>
+      <div class="pr-row">
+        <div class="pr-lbl"><span>+ Hybrid 混壓（2026）</span><span>+20–30%</span></div>
+        <div class="pr-bar"><div class="pr-fill fw" style="width:75%"></div></div>
       </div>
-      <div class="progress-row">
-        <div class="progress-label"><span>+ 純 O-PTFE 量產（2027 H2）</span><span>+100%+</span></div>
-        <div class="progress-bar"><div class="progress-fill fill-copper" style="width:100%"></div></div>
+      <div class="pr-row">
+        <div class="pr-lbl"><span>+ 純 O-PTFE 量產（2027 H2）</span><span>+100%+</span></div>
+        <div class="pr-bar"><div class="pr-fill fc" style="width:100%"></div></div>
       </div>
-      <div style="background:#e8f7ef; border-radius:8px; padding:12px; margin-top:8px; font-size:12px; color:var(--success);">
-        ✅ 純 PTFE 毛利率目標 40%+，以自主配方不依賴外部供應商
+      <div style="background:#e8f7ef;border-radius:8px;padding:10px;margin-top:8px;font-size:11px;color:var(--success)">
+        ✅ 純 PTFE 毛利率目標 40%+，自主配方不依賴外部供應商
       </div>
     </div>
-    <div class="card">
-      <h3><span class="icon icon-copper">⚙️</span>設備瓶頸 vs. 台虹解方</h3>
-      <ul class="risk-list">
-        <li class="risk-item">
-          <div class="risk-dot high"></div>
-          <div>
-            <div class="risk-title">高溫壓合機（&gt;300°C）全球嚴重缺貨</div>
-            <div class="risk-desc">德國 Berkel、日本 GSW 訂單已滿至 2027 年。設備下單至量產需近 1 年。</div>
-          </div>
-          <span class="risk-level level-high">高風險</span>
-        </li>
-        <li class="risk-item">
-          <div class="risk-dot med"></div>
-          <div>
-            <div class="risk-title">台虹對策：降溫配方研發</div>
-            <div class="risk-desc">積極調整配方以降低 PTFE 壓合溫度，目標讓傳統 200°C+ 壓合機改裝後可用。</div>
-          </div>
-          <span class="risk-level level-med">進行中</span>
-        </li>
-        <li class="risk-item">
-          <div class="risk-dot low"></div>
-          <div>
-            <div class="risk-title">終端客戶協調供應鏈資源</div>
-            <div class="risk-desc">若市場確定大規模採用，預期終端品牌廠（AI Server Brands）出面協調設備分配。</div>
-          </div>
-          <span class="risk-level level-low">長期方案</span>
-        </li>
-      </ul>
-    </div>
+
   </div>
 </div>
 
-<!-- ==================== PAGE 5: RISK ==================== -->
+<!-- ===== RISK ===== -->
 <div id="page-risk" class="page">
-  <div style="margin-top:20px">
+  <div style="margin-top:16px">
     <div class="section-title">風險分析 & 未解問題</div>
-    <div class="section-subtitle">來自法說會CFO直接揭露的六大未解問題與潛在風險評估</div>
-  </div>
+    <div class="section-sub">來自法說會 CFO 直接揭露的六大未解問題與風險評估</div>
 
-  <div class="grid2">
     <div class="card">
-      <h3><span class="icon icon-red">⚠️</span>六大未解風險</h3>
+      <div class="card-title"><span class="ci ci-r">⚠️</span>六大未解風險</div>
       <ul class="risk-list">
         <li class="risk-item">
-          <div class="risk-dot high"></div>
-          <div>
+          <div class="risk-dot rd-h"></div>
+          <div style="flex:1">
             <div class="risk-title">純 O-PTFE 最終市場份額（Allocation）未定</div>
             <div class="risk-desc">多家供應商共分市場，台虹能取得多少訂單比例仍待終端驗證後確認。</div>
           </div>
-          <span class="risk-level level-high">高</span>
+          <span class="risk-lv lh">高</span>
         </li>
         <li class="risk-item">
-          <div class="risk-dot high"></div>
-          <div>
+          <div class="risk-dot rd-h"></div>
+          <div style="flex:1">
             <div class="risk-title">高溫壓合設備長期嚴重短缺</div>
             <div class="risk-desc">全球 &gt;300°C 設備訂單滿至 2027，量產規模受限，需終端出面協調。</div>
           </div>
-          <span class="risk-level level-high">高</span>
+          <span class="risk-lv lh">高</span>
         </li>
         <li class="risk-item">
-          <div class="risk-dot med"></div>
-          <div>
+          <div class="risk-dot rd-m"></div>
+          <div style="flex:1">
             <div class="risk-title">Hybrid 混壓板實際市場成功率不明</div>
-            <div class="risk-desc">採用量取決於各客戶端玻纖布缺貨嚴重程度，由下游板廠主導提案，材料廠能見度低。</div>
+            <div class="risk-desc">採用量取決於各客戶玻纖布缺貨嚴重程度，由下游板廠主導，材料廠能見度低。</div>
           </div>
-          <span class="risk-level level-med">中</span>
+          <span class="risk-lv lm">中</span>
         </li>
         <li class="risk-item">
-          <div class="risk-dot med"></div>
-          <div>
-            <div class="risk-title">CPU 應用終端設計方向尚未定案</div>
-            <div class="risk-desc">業界對 CPU 是否廣泛採用高速傳輸 PCB 解決方案仍有兩派爭論，目前無定論。</div>
+          <div class="risk-dot rd-m"></div>
+          <div style="flex:1">
+            <div class="risk-title">CPU 終端設計方向尚未定案</div>
+            <div class="risk-desc">業界對 CPU 是否廣泛採用高速傳輸 PCB 解決方案仍有兩派爭論。</div>
           </div>
-          <span class="risk-level level-med">中</span>
+          <span class="risk-lv lm">中</span>
         </li>
         <li class="risk-item">
-          <div class="risk-dot med"></div>
-          <div>
+          <div class="risk-dot rd-m"></div>
+          <div style="flex:1">
             <div class="risk-title">Switch 導入 PTFE 時程未定</div>
-            <div class="risk-desc">目前客戶認為 M8 仍勉強夠用，尚無明確切換時間表，為潛在機會而非確定訂單。</div>
+            <div class="risk-desc">目前客戶認為 M8 仍勉強夠用，尚無明確切換時間表。</div>
           </div>
-          <span class="risk-level level-med">中</span>
+          <span class="risk-lv lm">中</span>
         </li>
         <li class="risk-item">
-          <div class="risk-dot low"></div>
-          <div>
+          <div class="risk-dot rd-l"></div>
+          <div style="flex:1">
             <div class="risk-title">低溫壓合配方量產可行性未定</div>
-            <div class="risk-desc">研發中的降溫配方，與傳統壓機改裝後的「甜蜜點」是否能匹配，仍在測試中。</div>
+            <div class="risk-desc">研發中的降溫配方與傳統壓機改裝的「甜蜜點」是否能匹配，仍在測試中。</div>
           </div>
-          <span class="risk-level level-low">低</span>
+          <span class="risk-lv ll">低</span>
         </li>
       </ul>
     </div>
+
     <div class="card">
-      <h3><span class="icon icon-blue">📊</span>風險矩陣（影響 × 可能性）</h3>
-      <div class="chart-wrap">
-        <canvas id="riskChart"></canvas>
-      </div>
+      <div class="card-title"><span class="ci ci-b">📊</span>競爭力雷達圖（台虹 vs. 市場平均）</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="radarChart"></canvas></div>
     </div>
-  </div>
 
-  <div class="card">
-    <h3><span class="icon icon-green">✅</span>台虹競爭優勢護城河評估</h3>
-    <div class="chart-wrap" style="height:300px">
-      <canvas id="radarChart"></canvas>
+    <div class="card">
+      <div class="card-title"><span class="ci ci-b">🫧</span>風險矩陣（影響 × 可能性）</div>
+      <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
     </div>
-  </div>
 
-  <div class="card" style="background:linear-gradient(135deg, var(--navy), var(--navy2)); color:#fff;">
-    <h3 style="color:#fff"><span style="font-size:18px">💡</span> 策略總結</h3>
-    <div class="grid3" style="margin-bottom:0">
-      <div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:14px;">
-        <div style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;">財務防禦轉進攻</div>
-        <div style="font-size:12px; opacity:.85; line-height:1.6;">放棄低效消費性電子訂單，將資源與產能全數優化至高毛利結構。今天的營收收斂，是為了打造明天難以逾越的技術與獲利壁壘。</div>
+    <div class="summary-box">
+      <div class="sb-title">💡 策略總結</div>
+      <div class="sb-item">
+        <div class="sb-item-title">財務防禦轉進攻</div>
+        <div class="sb-item-desc">放棄低效消費性電子訂單，將資源全數優化至高毛利結構。今天的營收收斂，是為了打造明天難以逾越的技術與獲利壁壘。</div>
       </div>
-      <div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:14px;">
-        <div style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;">半導體高值化</div>
-        <div style="font-size:12px; opacity:.85; line-height:1.6;">Fan-out 暫時接著薄膜（Film）進入工程驗證，以低基期創造極高附加值，鎖定 2026/2027 年啟動之全新專案。</div>
+      <div class="sb-item">
+        <div class="sb-item-title">半導體高值化</div>
+        <div class="sb-item-desc">Fan-out 暫時接著薄膜（Film）進入工程驗證，以低基期創造極高附加值，鎖定 2026/2027 年啟動之全新專案。</div>
       </div>
-      <div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:14px;">
-        <div style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;">AI 材料絕對護城河</div>
-        <div style="font-size:12px; opacity:.85; line-height:1.6;">以 0.004 Df 值與倍數級銅箔接著力，奠定 2027 年純 O-PTFE 終極解方的 Tier-1 供應商地位。</div>
+      <div class="sb-item">
+        <div class="sb-item-title">AI 材料絕對護城河</div>
+        <div class="sb-item-desc">以 0.004 Df 值與倍數級銅箔接著力，奠定 2027 年純 O-PTFE 終極解方的 Tier-1 供應商地位。</div>
       </div>
     </div>
+
   </div>
 </div>
 
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bn-tab active" onclick="showPage('overview',this)">
+      <span class="bn-icon">🏠</span>總覽
+    </button>
+    <button class="bn-tab" onclick="showPage('tech',this)">
+      <span class="bn-icon">🔬</span>技術
+    </button>
+    <button class="bn-tab" onclick="showPage('roadmap',this)">
+      <span class="bn-icon">🗺</span>路線圖
+    </button>
+    <button class="bn-tab" onclick="showPage('finance',this)">
+      <span class="bn-icon">💰</span>財務
+    </button>
+    <button class="bn-tab" onclick="showPage('risk',this)">
+      <span class="bn-icon">⚠️</span>風險
+    </button>
+  </div>
+</nav>
+
 <script>
-// ---- NAV ----
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+Chart.defaults.font.family = "'Segoe UI','Microsoft JhengHei',sans-serif";
+Chart.defaults.color = '#6b7c99';
+const C = {navy:'#1a2a4a',blue:'#2d5fa0',blue2:'#3a7bc8',copper:'#b07040',gold:'#d4a843',success:'#27ae60',danger:'#c0392b',warn:'#e67e22',muted:'#6b7c99'};
+
+let finDone=false, riskDone=false;
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.desk-tab,.bn-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
-  event.target.classList.add('active');
-  // Init charts on demand
-  if (id === 'finance') initFinanceCharts();
-  if (id === 'risk') initRiskCharts();
+  // highlight both desktop and mobile tabs
+  document.querySelectorAll('.desk-tab,.bn-tab').forEach(t=>{
+    if(t.getAttribute('onclick') && t.getAttribute('onclick').includes("'"+id+"'")) t.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='finance') initFinance();
+  if(id==='risk') initRisk();
 }
 
-// ---- CHART DEFAULTS ----
-const COLORS = {
-  navy: '#1a2a4a', blue: '#2d5fa0', blue2: '#3a7bc8',
-  copper: '#b07040', gold: '#d4a843',
-  success: '#27ae60', danger: '#c0392b', warn: '#e67e22',
-  muted: '#6b7c99'
-};
-
-Chart.defaults.font.family = "'Segoe UI', 'Microsoft JhengHei', sans-serif";
-Chart.defaults.color = COLORS.muted;
-
-let finInit = false, riskInit = false;
-
-function initFinanceCharts() {
-  if (finInit) return; finInit = true;
-
-  // Revenue bar chart
-  new Chart(document.getElementById('revenueChart'), {
-    type: 'bar',
-    data: {
-      labels: ['2025 Q1','2025 Q2','2025 Q3','2025 Q4','2026 Q1','2026 Q2','2026 Q3','2026 Q4 (e)','2027 H1 (e)','2027 H2 (e)'],
-      datasets: [{
-        label: '相對營收指數',
-        data: [95, 108, 112, 105, 102, 92, 88, 95, 110, 160],
-        backgroundColor: [
-          '#aac','#aac','#aac','#aac',
-          COLORS.blue2, '#e67e22','#e67e22',
-          '#5ab','#5cd','#b07040'
-        ],
-        borderRadius: 6,
+function initFinance(){
+  if(finDone) return; finDone=true;
+  new Chart(document.getElementById('revenueChart'),{
+    type:'bar',
+    data:{
+      labels:['25Q1','25Q2','25Q3','25Q4','26Q1','26Q2','26Q3','26Q4e','27H1e','27H2e'],
+      datasets:[{
+        label:'相對營收指數',
+        data:[95,108,112,105,102,92,88,95,110,160],
+        backgroundColor:['#aac','#aac','#aac','#aac',C.blue2,C.warn,C.warn,'#5ab','#5cd',C.copper],
+        borderRadius:5
       }]
     },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false },
-        tooltip: { callbacks: { label: ctx => ` 指數: ${ctx.raw}` } }
-      },
-      scales: {
-        y: { beginAtZero: false, min: 70, grid: { color: '#eaeff8' } },
-        x: { grid: { display: false }, ticks: { maxRotation: 45, font: { size: 10 } } }
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{beginAtZero:false,min:70,grid:{color:'#eaeff8'}},
+        x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}}
       }
     }
   });
-
-  // Margin line chart
-  new Chart(document.getElementById('marginChart'), {
-    type: 'line',
-    data: {
-      labels: ['2025 Q1','2025 Q2','2025 Q3','2025 Q4','2026 Q1','2026 Q2','2026 Q3','2026 Q4','2027 H2 (目標)'],
-      datasets: [
-        {
-          label: '毛利率（估）',
-          data: [18, 16, 15, 16, 22, 24, 25, 26, 42],
-          borderColor: COLORS.copper,
-          backgroundColor: 'rgba(176,112,64,0.1)',
-          tension: .4, fill: true, pointRadius: 5,
-          pointBackgroundColor: COLORS.copper
-        },
-        {
-          label: '40% 目標線',
-          data: [40,40,40,40,40,40,40,40,40],
-          borderColor: COLORS.success, borderDash: [6,4],
-          backgroundColor: 'transparent', pointRadius: 0, tension: 0
-        }
+  new Chart(document.getElementById('marginChart'),{
+    type:'line',
+    data:{
+      labels:['25Q1','25Q2','25Q3','25Q4','26Q1','26Q2','26Q3','26Q4','27H2目標'],
+      datasets:[
+        {label:'毛利率（估）',data:[18,16,15,16,22,24,25,26,42],borderColor:C.copper,backgroundColor:'rgba(176,112,64,0.12)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:C.copper},
+        {label:'40% 目標線',data:[40,40,40,40,40,40,40,40,40],borderColor:C.success,borderDash:[5,4],backgroundColor:'transparent',pointRadius:0}
       ]
     },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
-      scales: {
-        y: { beginAtZero: false, min: 0, max: 50,
-          ticks: { callback: v => v+'%' }, grid: { color: '#eaeff8' }
-        },
-        x: { grid: { display: false }, ticks: { maxRotation: 45, font: { size: 10 } } }
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
+      scales:{
+        y:{beginAtZero:false,min:0,max:50,ticks:{callback:v=>v+'%'},grid:{color:'#eaeff8'}},
+        x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}}
       }
     }
   });
 }
 
-function initRiskCharts() {
-  if (riskInit) return; riskInit = true;
-
-  // Bubble risk matrix
-  new Chart(document.getElementById('riskChart'), {
-    type: 'bubble',
-    data: {
-      datasets: [
-        { label: '高溫設備缺貨', data: [{x:9,y:9,r:18}], backgroundColor: 'rgba(192,57,43,0.7)' },
-        { label: 'Allocation未定', data: [{x:8,y:7,r:15}], backgroundColor: 'rgba(192,57,43,0.5)' },
-        { label: 'Hybrid成功率', data: [{x:6,y:7,r:12}], backgroundColor: 'rgba(230,126,34,0.7)' },
-        { label: 'CPU設計方向', data: [{x:7,y:5,r:10}], backgroundColor: 'rgba(230,126,34,0.5)' },
-        { label: 'Switch時程', data: [{x:4,y:4,r:8}], backgroundColor: 'rgba(39,174,96,0.6)' },
-        { label: '低溫配方可行性', data: [{x:3,y:6,r:8}], backgroundColor: 'rgba(39,174,96,0.5)' },
+function initRisk(){
+  if(riskDone) return; riskDone=true;
+  new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{
+      labels:['介電損耗(Df)','銅箔接著力','量產操作性','設備相容性','產品型態彈性','配方自主性'],
+      datasets:[
+        {label:'台虹 Taiflex',data:[95,90,70,60,85,88],borderColor:C.copper,backgroundColor:'rgba(176,112,64,0.18)',pointBackgroundColor:C.copper,pointRadius:4},
+        {label:'市場競爭對手平均',data:[55,40,75,70,55,50],borderColor:C.blue2,backgroundColor:'rgba(58,123,200,0.08)',pointBackgroundColor:C.blue2,pointRadius:4,borderDash:[4,3]}
       ]
     },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
-      scales: {
-        x: { min:0, max:10, title: { display:true, text:'發生可能性', font:{size:12} }, grid:{color:'#eaeff8'} },
-        y: { min:0, max:10, title: { display:true, text:'潛在影響', font:{size:12} }, grid:{color:'#eaeff8'} }
-      }
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
+      scales:{r:{beginAtZero:true,max:100,ticks:{display:false},grid:{color:'#dde4f0'},pointLabels:{font:{size:11}}}}
     }
   });
-
-  // Radar chart
-  new Chart(document.getElementById('radarChart'), {
-    type: 'radar',
-    data: {
-      labels: ['介電損耗\n(Df值)', '銅箔接著力', '量產可操作性', '設備相容性', '產品型態彈性', '配方自主性'],
-      datasets: [
-        {
-          label: '台虹 Taiflex',
-          data: [95, 90, 70, 60, 85, 88],
-          borderColor: COLORS.copper, backgroundColor: 'rgba(176,112,64,0.2)',
-          pointBackgroundColor: COLORS.copper, pointRadius: 5
-        },
-        {
-          label: '市場競爭對手（平均）',
-          data: [55, 40, 75, 70, 55, 50],
-          borderColor: COLORS.blue2, backgroundColor: 'rgba(58,123,200,0.1)',
-          pointBackgroundColor: COLORS.blue2, pointRadius: 4, borderDash: [4,3]
-        }
+  new Chart(document.getElementById('riskChart'),{
+    type:'bubble',
+    data:{
+      datasets:[
+        {label:'高溫設備缺貨',data:[{x:9,y:9,r:16}],backgroundColor:'rgba(192,57,43,.7)'},
+        {label:'Allocation未定',data:[{x:8,y:7,r:13}],backgroundColor:'rgba(192,57,43,.45)'},
+        {label:'Hybrid成功率',data:[{x:6,y:7,r:11}],backgroundColor:'rgba(230,126,34,.7)'},
+        {label:'CPU設計方向',data:[{x:7,y:5,r:9}],backgroundColor:'rgba(230,126,34,.45)'},
+        {label:'Switch時程',data:[{x:4,y:4,r:8}],backgroundColor:'rgba(39,174,96,.6)'},
+        {label:'低溫配方',data:[{x:3,y:6,r:7}],backgroundColor:'rgba(39,174,96,.45)'},
       ]
     },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
-      scales: {
-        r: {
-          beginAtZero: true, max: 100,
-          ticks: { display: false },
-          grid: { color: '#dde4f0' },
-          pointLabels: { font: { size: 12 } }
-        }
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:8,font:{size:10}}}},
+      scales:{
+        x:{min:0,max:10,title:{display:true,text:'發生可能性',font:{size:11}},grid:{color:'#eaeff8'}},
+        y:{min:0,max:10,title:{display:true,text:'潛在影響',font:{size:11}},grid:{color:'#eaeff8'}}
       }
     }
   });
 }
-
-// Init finance charts on load if that tab is active
-window.addEventListener('load', () => {
-  // Charts lazy-loaded on tab click
-});
 </script>
 </body>
 </html>
